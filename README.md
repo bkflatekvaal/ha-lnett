@@ -74,3 +74,11 @@ Add local Home Assistant brand images with light and dark theme variants.
 
 Discover capacity tariff tiers dynamically so added, adjusted, or split tiers are
 reflected automatically after a tariff refresh.
+
+## v0.1.9
+
+Select the latest published price list effective on the current date in Europe/Oslo.
+Future price lists are ignored until their effective date, and tariff values are
+read only from the selected price list to avoid mixing current and future prices.
+Add regression tests for the new-year switch, price-list ordering, future-only
+lists, and incomplete active lists.

@@ -1,8 +1,9 @@
 """Data coordinator for Lnett Tariff."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
+from zoneinfo import ZoneInfo
 
 from aiohttp import ClientError
 from homeassistant.core import HomeAssistant
@@ -13,6 +14,7 @@ from .const import DEFAULT_UPDATE_INTERVAL_HOURS, DOMAIN, SOURCE_URL
 from .parser import TariffData, parse_tariffs
 
 _LOGGER = logging.getLogger(__name__)
+_LNETT_TIME_ZONE = ZoneInfo("Europe/Oslo")
 
 
 class LnettDataUpdateCoordinator(DataUpdateCoordinator[TariffData]):
@@ -34,6 +36,6 @@ class LnettDataUpdateCoordinator(DataUpdateCoordinator[TariffData]):
             ) as response:
                 response.raise_for_status()
                 html = await response.text()
-            return parse_tariffs(html)
+            return parse_tariffs(html, as_of=datetime.now(_LNETT_TIME_ZONE).date())
         except (ClientError, TimeoutError, ValueError) as err:
             raise UpdateFailed(f"Unable to update Lnett tariff data: {err}") from err

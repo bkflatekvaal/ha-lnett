@@ -65,20 +65,31 @@ def _find_capacity_tariffs(text: str) -> dict[str, float]:
     return capacity
 
 
-def parse_tariffs(html: str) -> TariffData:
+_PRICE_LIST_DATE = re.compile(
+    r"Prisliste,\s*pr\s*(\d{2})\.(\d{2})\.(\d{4})", re.IGNORECASE
+)
+
+
+def parse_tariffs(html: str, *, as_of: date) -> TariffData:
+    """Parse the latest published price list effective on as_of."""
     extractor = _TextExtractor()
     extractor.feed(html)
     text = re.sub(r"\s+", " ", extractor.text)
-
-    date_match = re.search(
-        r"Prisliste,\s*pr\s*(\d{2})\.(\d{2})\.(\d{4})", text, re.IGNORECASE
-    )
-    if not date_match:
+    headings = list(_PRICE_LIST_DATE.finditer(text))
+    if not headings:
         raise ValueError("Could not find tariff validity date")
-    valid_from = date(
-        int(date_match.group(3)), int(date_match.group(2)), int(date_match.group(1))
-    )
 
+    active = None
+    for index, heading in enumerate(headings):
+        day, month, year = map(int, heading.groups())
+        valid_from = date(year, month, day)
+        if valid_from <= as_of and (active is None or valid_from > active[0]):
+            end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+            active = (valid_from, text[heading.end():end])
+    if active is None:
+        raise ValueError(f"No published tariff is effective on {as_of}")
+
+    valid_from, text = active
     data = TariffData(
         valid_from=valid_from,
         capacity=_find_capacity_tariffs(text),
