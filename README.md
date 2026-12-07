@@ -7,13 +7,26 @@ between day and night/weekend prices. No Lnett account or API key is required.
 
 Requires Home Assistant 2025.1.0 or newer and internet access to fetch tariff data.
 
-### HACS
+### Marketplace (recommended)
 
-1. Add `https://github.com/bkflatekvaal/ha-lnett` as a custom repository in HACS,
-   with type **Integration**.
-2. Download **Lnett Tariff** and restart Home Assistant.
-3. Go to **Settings > Devices & services > Add integration**, search for
-   **Lnett Tariff**, and complete setup.
+The Marketplace is built into Home Assistant 2026.11 and newer.
+
+1. Open **Settings > Marketplace** as an administrator. Accept the community
+   content notice if this is your first visit.
+2. Select **Add from link**, enter
+   `https://github.com/bkflatekvaal/ha-lnett`, and select **Add**.
+   Connect your GitHub account when prompted. If asked for a type, choose
+   **Integration**.
+3. Open **Lnett Tariff**, select **Install**, review the version, and confirm.
+4. Complete the integration setup when it opens. Restart Home Assistant if
+   prompted. If setup does not open, go to **Settings > Devices & services >
+   Add integration** and select **Lnett Tariff**.
+
+Updates appear under **Settings > Updates**. Restart Home Assistant after updating
+an installed integration.
+
+See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/)
+for help with GitHub connection or installation.
 
 ### Manual installation
 
