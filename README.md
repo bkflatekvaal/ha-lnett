@@ -1,84 +1,74 @@
 # Lnett Tariff for Home Assistant
 
-Custom integration that reads Lnett's public private-customer tariff page and exposes the current published tariff values as Home Assistant sensors.
+Display Lnett's published grid tariffs in Home Assistant, with automatic switching
+between day and night/weekend prices. No Lnett account or API key is required.
 
-## v0.1.0
+## Installation
 
-Sensors:
-- Current energy tariff (automatically switches between day and night/weekend)
-- Binary sensor `Dagtariff` (ON during day tariff, OFF otherwise)
-- Energy tariff, day
-- Energy tariff, night/weekend
-- Electricity consumption tax
-- Enova fee
-- Capacity tariffs dynamically discovered from Lnett's published price table
+Requires Home Assistant 2025.1.0 or newer and internet access to fetch tariff data.
 
-The integration refreshes the Lnett page once every 24 hours.
+### HACS
 
-## Defensive parsing
+1. Add `https://github.com/bkflatekvaal/ha-lnett` as a custom repository in HACS,
+   with type **Integration**.
+2. Download **Lnett Tariff** and restart Home Assistant.
+3. Go to **Settings > Devices & services > Add integration**, search for
+   **Lnett Tariff**, and complete setup.
 
-The parser searches for semantic labels such as `Energiledd, dag` and `Kapasitetsledd 5 - 10 kW`, rather than relying on CSS classes or table row positions.
+### Manual installation
 
-A new dataset is accepted only if:
-- the tariff validity date is found;
-- all expected tariff values are found;
-- all values pass sanity checks.
+1. Download and extract the source-code ZIP from the
+   [latest release](https://github.com/bkflatekvaal/ha-lnett/releases/latest).
+2. Copy the `custom_components/lnett` folder into your Home Assistant configuration
+   directory, so it contains `custom_components/lnett/manifest.json`.
+3. Restart Home Assistant and add **Lnett Tariff** under
+   **Settings > Devices & services > Add integration**.
 
-If an update cannot be parsed, Home Assistant's DataUpdateCoordinator marks the update as failed and retains the last successful data.
+## Available sensors
 
-## Installation for development
+Entity names follow your Home Assistant language. The English names are listed below.
 
-Copy `custom_components/lnett` to your Home Assistant `custom_components` directory and restart Home Assistant.
+| Sensor | What it shows | Unit |
+| --- | --- | --- |
+| Energy tariff | Current day or night/weekend energy tariff | øre/kWh |
+| Energy tariff day | Published day tariff | øre/kWh |
+| Energy tariff night/weekend | Published night/weekend tariff | øre/kWh |
+| Electricity consumption tax | Published consumption tax | øre/kWh |
+| Enova fee | Published Enova fee | øre/kWh |
+| Total | Current energy tariff + consumption tax + Enova fee | øre/kWh |
+| Capacity tariff | One sensor per published capacity tier | NOK/month |
+| Day tariff | On during day tariff; off during night/weekend tariff | On/off |
 
-Then:
-**Settings → Devices & services → Add integration → Lnett Tariff**
+**Total** is the variable grid cost per kWh. Electricity supplier charges and the
+monthly capacity tariff are excluded. The integration shows all published capacity
+tiers; it does not calculate which tier applies to your consumption.
 
-For HACS development, put this project in a GitHub repository and add it to HACS as a custom repository of type Integration.
+**Energy tariff** includes day and night prices as attributes. **Total** includes
+day and night totals. Use **Day tariff** as a trigger for automations.
 
-## Notes
+## Tariff times and updates
 
-v0.1.0 intentionally does **not** calculate your current capacity tier from consumption data. It only provides the tariff values published by Lnett.
+- Day tariff: Monday–Friday, 06:00–22:00, excluding Norwegian public holidays.
+- Night/weekend tariff: all other times, including weekends and public holidays.
 
-The source page is:
-https://www.l-nett.no/nettleie/priser-og-vilkar-privat/
+Set your Home Assistant time zone to **Europe/Oslo** so switching follows Norwegian
+time. Day/night sensor values are refreshed every minute.
 
-## Tariff period
+Published prices are fetched at setup and every 24 hours. Each successful fetch
+selects the latest price list effective on that date in Europe/Oslo. Future price
+lists are ignored until their effective date; the change takes effect on the next
+successful fetch, which may be later than midnight.
 
-Lnett defines day tariff as Monday-Friday 06:00-22:00. Night/weekend tariff applies Monday-Friday 22:00-06:00, Saturdays, Sundays and Norwegian public holidays. The `Dagtariff` binary sensor follows these rules and can be used directly as an automation trigger.
+## Troubleshooting
 
-## v0.1.2
+If setup fails or sensors become unavailable, check that Home Assistant can reach
+[Lnett's price page](https://www.l-nett.no/nettleie/priser-og-vilkar-privat/) and
+look for **Lnett** errors in the Home Assistant logs. A failed fetch or incomplete
+price list marks the update as failed and keeps the last successfully fetched data.
 
-`Energy tariff` now exposes `Day` and `Night` price attributes, uses measurement state class, and the dynamic entities use consistent English names: `Energy tariff` and `Day tariff`.
+Report problems in [GitHub Issues](https://github.com/bkflatekvaal/ha-lnett/issues).
+Include your integration version and relevant logs.
 
-## v0.1.3
+## Version history
 
-Adds `Total`: current energy tariff + consumption tax + Enova fee, with Day total and Night total attributes.
-
-## v0.1.4
-
-All numeric tariff sensors now use Home Assistant `state_class: measurement`. The `Day tariff` binary sensor intentionally has no state class.
-
-## v0.1.5
-
-Fix: actually register the `Total` sensor during sensor platform setup.
-
-## v0.1.6
-
-Fix the parser test module loading and remove a duplicate Home Assistant sensor import.
-
-## v0.1.7
-
-Add local Home Assistant brand images with light and dark theme variants.
-
-## v0.1.8
-
-Discover capacity tariff tiers dynamically so added, adjusted, or split tiers are
-reflected automatically after a tariff refresh.
-
-## v0.1.9
-
-Select the latest published price list effective on the current date in Europe/Oslo.
-Future price lists are ignored until their effective date, and tariff values are
-read only from the selected price list to avoid mixing current and future prices.
-Add regression tests for the new-year switch, price-list ordering, future-only
-lists, and incomplete active lists.
+See [CHANGELOG.md](CHANGELOG.md) for changes in each version.
