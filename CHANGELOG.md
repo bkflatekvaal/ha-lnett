@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.0
+
+Refresh published prices at midnight in Europe/Oslo instead of every 24 hours
+from the previous refresh. Handle daylight saving time, retry failed updates
+after 15 minutes, and cancel scheduled and in-flight updates on unload.
+Add coordinator regression tests for scheduling, failures, recovery, and cleanup.
+Run the test suite automatically against Home Assistant 2025.1 and 2026.12.
+
 ## v0.1.9
 
 Select the latest published price list effective on the current date in Europe/Oslo.

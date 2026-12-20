@@ -67,10 +67,11 @@ day and night totals. Use **Day tariff** as a trigger for automations.
 Set your Home Assistant time zone to **Europe/Oslo** so switching follows Norwegian
 time. Day/night sensor values are refreshed every minute.
 
-Published prices are fetched at setup and every 24 hours. Each successful fetch
-selects the latest price list effective on that date in Europe/Oslo. Future price
-lists are ignored until their effective date; the change takes effect on the next
-successful fetch, which may be later than midnight.
+Published prices are fetched at setup and at midnight in Europe/Oslo, including
+when daylight saving time changes. Each successful fetch selects the latest price
+list effective on that date. Future price lists are ignored until their effective
+date. Failed updates are retried after 15 minutes, or at the next midnight if that
+comes sooner. A price change requires a successful fetch.
 
 ## Troubleshooting
 
@@ -85,3 +86,18 @@ Include your integration version and relevant logs.
 ## Version history
 
 See [CHANGELOG.md](CHANGELOG.md) for changes in each version.
+
+## Development
+
+Use Python 3.13 or 3.14 in a virtual environment on Linux. Install the test
+dependencies and run the suite:
+
+```sh
+python -m pip install -r requirements-test.txt
+python -m pytest -q
+```
+
+The tests use Home Assistant's coordinator with simulated HTTP responses and
+timer callbacks. They cover Oslo midnight, daylight saving time, year-end price
+selection, failed updates, recovery, and unloading. GitHub Actions runs the suite
+against Home Assistant 2025.1 on Python 3.13 and 2026.12 on Python 3.14.
